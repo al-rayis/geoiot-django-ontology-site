@@ -1,57 +1,50 @@
-# GeoIoT Django Localhost Project
+# GeoIoT ontology site (Django)
 
-This is a Django localhost project for browsing GeoIoT ontology documentation before online deployment.
+A Django site that turns ontology files into browsable documentation: one page for each term, a machine-readable index and a merged Turtle download. It generates the pages published at [www.geoiot.org](https://www.geoiot.org/).
 
 ## Run locally
 
-From project root:
+```bash
+git clone https://github.com/al-rayis/geoiot-django-ontology-site.git
+cd geoiot-django-ontology-site
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+DJANGO_DEBUG=true python manage.py runserver
+```
 
-1. Install dependencies:
-   "/Users/rayis/Downloads/PhD_Thesis___Rayis (1)/.venv/bin/python" -m pip install -r geoiot_django/requirements.txt
-
-2. Run server:
-   "/Users/rayis/Downloads/PhD_Thesis___Rayis (1)/.venv/bin/python" geoiot_django/manage.py runserver
-
-3. Open:
-   http://127.0.0.1:8000/ontology/
+Open <http://127.0.0.1:8000/ontology/>.
 
 ## Endpoints
 
-- /ontology/ : human-readable ontology pages
-- /ontology/<slug>/ : per-term page
-- /ontology/terms.json : machine-readable catalog
-- /ontology/ontology.ttl : merged ontology graph
+| Path | What it returns |
+|---|---|
+| `/ontology/` | Term list |
+| `/ontology/<slug>/` | One page for each term |
+| `/ontology/terms.json` | Machine-readable index |
+| `/ontology/ontology.ttl` | Merged ontology in Turtle |
 
-## Later move to geoiot.org
+## Configuration
 
-- Set DEBUG=False in settings
-- Update ALLOWED_HOSTS in geoiot_django/geoiot_site/settings.py
-- Configure reverse proxy/domain to geoiot.org
+Copy the names from `.env.example` into your environment.
+
+| Variable | Purpose |
+|---|---|
+| `DJANGO_SECRET_KEY` | Required in production |
+| `DJANGO_DEBUG` | `true` for local work, `False` in production |
+| `DJANGO_ALLOWED_HOSTS` | Comma-separated host names |
+
+The ontology files are in `ontology_sources/`.
 
 ## Deploy to Google Cloud Run
 
-1. Set your Google Cloud project:
-   gcloud config set project YOUR_PROJECT_ID
+```bash
+gcloud run deploy geoiot-ontology-site \
+  --source . \
+  --region europe-west2 \
+  --allow-unauthenticated \
+  --set-env-vars DJANGO_SECRET_KEY=REPLACE_ME,DJANGO_DEBUG=False,DJANGO_ALLOWED_HOSTS=your-domain
+```
 
-2. Deploy container from source:
-   gcloud run deploy geoiot-ontology-site \
-     --source . \
-     --region europe-west2 \
-     --allow-unauthenticated \
-     --set-env-vars DJANGO_SECRET_KEY=REPLACE_ME,DJANGO_DEBUG=False,DJANGO_ALLOWED_HOSTS=localhost
+## Author
 
-3. Map your custom domain:
-   - Cloud Run -> Service -> Custom domains
-   - Add geoiot.org and/or www.geoiot.org
-   - Add DNS records in Namecheap exactly as shown by Google
-
-## Push to a new GitHub repository
-
-Initialize and push this folder only:
-
-git init
-git add .
-git commit -m "Initial GeoIoT Django ontology site"
-git branch -M main
-git remote add origin https://github.com/Abdelrhman-Rayis/REPO_NAME.git
-git push -u origin main
+[Abdelrhman Rayis](https://alrayis.com), PhD researcher in the School of Computing and Mathematics, Keele University.
